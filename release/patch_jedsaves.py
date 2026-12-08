@@ -4,10 +4,7 @@ from pathlib import Path
 import re, sys
 
 root = Path(sys.argv[1])
-targets = [
-    root / "android/app/src/main/assets/index.html",
-    root / "www/index.html",
-]
+targets = [root / "android/app/src/main/assets/index.html", root / "www/index.html"]
 css = """
 /* JedSaves 1.2 network comparison */
 .networkcompare{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fbfdfb}
@@ -43,7 +40,7 @@ for file in targets:
     if not file.exists():
         raise SystemExit(f"Missing expected app file: {file}")
     html = file.read_text(encoding="utf-8")
-    if "id=\"networkCompare\"" not in html:
+    if 'id="networkCompare"' not in html:
         if "</style>" not in html or "</script>" not in html:
             raise SystemExit(f"Unexpected HTML structure in {file}")
         html = html.replace("</style>", css + "\n</style>", 1)
@@ -56,11 +53,10 @@ for file in targets:
             raise SystemExit(f"Could not find calculation result hook in {file}")
         html = html.replace(calc_marker, js + "\n" + calc_marker, 1)
         file.write_text(html, encoding="utf-8")
-# Update Android version metadata.
 gradle_file = root / "android/app/build.gradle"
 if gradle_file.exists():
     gradle = gradle_file.read_text(encoding="utf-8")
-    gradle = re.sub(r"versionCode\\s+\\d+", "versionCode 4", gradle)
-    gradle = re.sub(r'versionName\\s+"[^"]+"', 'versionName "1.2"', gradle)
+    gradle = re.sub(r"versionCode\s+\d+", "versionCode 4", gradle)
+    gradle = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.2"', gradle)
     gradle_file.write_text(gradle, encoding="utf-8")
 print("JedSaves 1.2 patch applied.")
